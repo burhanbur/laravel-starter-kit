@@ -185,7 +185,7 @@ if (!function_exists('generateRandomString')) {
         $randomString = '';
 
         for ($i = 0; $i < (int) $length; $i++) {
-            $randomString .= $characters[rand(0, $charactersLength - 1)];
+            $randomString .= $characters[random_int(0, $charactersLength - 1)];
         }
 
         return $randomString;
@@ -198,8 +198,8 @@ if (!function_exists('generateRandomUpperCaseAlphabet')) {
         $charactersLength = strlen($characters);
         $randomString = '';
 
-        for ($i = 0; $i < $length; $i++) {
-            $randomString .= $characters[rand(0, $charactersLength - 1)];
+        for ($i = 0; $i < (int) $length; $i++) {
+            $randomString .= $characters[random_int(0, $charactersLength - 1)];
         }
 
         return $randomString;
@@ -212,8 +212,8 @@ if (!function_exists('generateRandomLowerCaseAlphabet')) {
         $charactersLength = strlen($characters);
         $randomString = '';
 
-        for ($i = 0; $i < $length; $i++) {
-            $randomString .= $characters[rand(0, $charactersLength - 1)];
+        for ($i = 0; $i < (int) $length; $i++) {
+            $randomString .= $characters[random_int(0, $charactersLength - 1)];
         }
 
         return $randomString;
@@ -226,8 +226,8 @@ if (!function_exists('generateRandomNumber')) {
         $charactersLength = strlen($characters);
         $randomString = '';
 
-        for ($i = 0; $i < $length; $i++) {
-            $randomString .= $characters[rand(0, $charactersLength - 1)];
+        for ($i = 0; $i < (int) $length; $i++) {
+            $randomString .= $characters[random_int(0, $charactersLength - 1)];
         }
 
         return $randomString;
@@ -332,5 +332,48 @@ if (!function_exists('buildHierarchy')) {
         }
         
         return $result;
+    }
+}
+
+if (!function_exists('logActivity')) {
+    function logActivity(string $action, string $module, ?string $description = null, ?string $userId = null): void
+    {
+        try {
+            $resolvedUserId = $userId ?? auth()->id();
+            if (!$resolvedUserId) {
+                return;
+            }
+
+            if (!\Illuminate\Support\Facades\Schema::hasTable('user_activities')) {
+                return;
+            }
+
+            \App\Models\UserActivity::create([
+                'user_id' => $resolvedUserId,
+                'action' => $action,
+                'module' => $module,
+                'description' => $description,
+                'ip_address' => request()?->ip(),
+                'user_agent' => request()?->userAgent(),
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Gagal mencatat aktivitas: ' . $e->getMessage());
+        }
+    }
+}
+
+if (!function_exists('unreadNotificationCount')) {
+    function unreadNotificationCount(): int
+    {
+        try {
+            $user = auth()->user();
+            if (!$user || !\Illuminate\Support\Facades\Schema::hasTable('notifications')) {
+                return 0;
+            }
+
+            return $user->unreadNotifications()->count();
+        } catch (\Throwable $e) {
+            return 0;
+        }
     }
 }

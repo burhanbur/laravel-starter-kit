@@ -86,6 +86,14 @@ class RouteSeeder extends Seeder
                 'updated_by' => null,
             ],
             [
+                'name' => 'user.toggle-status',
+                'method' => 'POST',
+                'module' => 'Users',
+                'description' => 'Mengaktifkan atau menonaktifkan akun user',
+                'created_by' => null,
+                'updated_by' => null,
+            ],
+            [
                 'name' => 'user.update-password',
                 'method' => 'PUT',
                 'module' => 'Users',
@@ -287,12 +295,34 @@ class RouteSeeder extends Seeder
             ],
             [
                 'name' => 'leave-impersonate',
-                'method' => 'GET',
+                'method' => 'POST',
                 'module' => 'Impersonate',
                 'description' => 'Menghentikan impersonasi pengguna',
                 'created_by' => null,
                 'updated_by' => null,
             ],
+
+            // API Keys
+            ['name' => 'api-key.index', 'method' => 'GET', 'module' => 'API Key', 'description' => 'Menampilkan daftar API key', 'created_by' => null, 'updated_by' => null],
+            ['name' => 'api-key.create', 'method' => 'GET', 'module' => 'API Key', 'description' => 'Menampilkan form tambah API key', 'created_by' => null, 'updated_by' => null],
+            ['name' => 'api-key.store', 'method' => 'POST', 'module' => 'API Key', 'description' => 'Menyimpan API key baru', 'created_by' => null, 'updated_by' => null],
+            ['name' => 'api-key.edit', 'method' => 'GET', 'module' => 'API Key', 'description' => 'Menampilkan form edit API key', 'created_by' => null, 'updated_by' => null],
+            ['name' => 'api-key.update', 'method' => 'PUT', 'module' => 'API Key', 'description' => 'Memperbarui API key', 'created_by' => null, 'updated_by' => null],
+            ['name' => 'api-key.regenerate', 'method' => 'POST', 'module' => 'API Key', 'description' => 'Membuat ulang secret API key', 'created_by' => null, 'updated_by' => null],
+            ['name' => 'api-key.toggle-status', 'method' => 'POST', 'module' => 'API Key', 'description' => 'Mengaktifkan/menonaktifkan API key', 'created_by' => null, 'updated_by' => null],
+            ['name' => 'api-key.destroy', 'method' => 'DELETE', 'module' => 'API Key', 'description' => 'Menghapus API key', 'created_by' => null, 'updated_by' => null],
+
+            // Activity Log
+            ['name' => 'activity-log.index', 'method' => 'GET', 'module' => 'Activity Log', 'description' => 'Menampilkan daftar log aktivitas', 'created_by' => null, 'updated_by' => null],
+            ['name' => 'activity-log.show', 'method' => 'GET', 'module' => 'Activity Log', 'description' => 'Menampilkan detail log aktivitas', 'created_by' => null, 'updated_by' => null],
+
+            // Settings
+            ['name' => 'setting.index', 'method' => 'GET', 'module' => 'Settings', 'description' => 'Menampilkan pengaturan aplikasi', 'created_by' => null, 'updated_by' => null],
+            ['name' => 'setting.update', 'method' => 'PUT', 'module' => 'Settings', 'description' => 'Memperbarui pengaturan aplikasi', 'created_by' => null, 'updated_by' => null],
+
+            // Health Check
+            ['name' => 'health.index', 'method' => 'GET', 'module' => 'System', 'description' => 'Menampilkan kesehatan sistem dan queue', 'created_by' => null, 'updated_by' => null],
+            ['name' => 'health.clear-cache', 'method' => 'POST', 'module' => 'System', 'description' => 'Membersihkan cache aplikasi dan view', 'created_by' => null, 'updated_by' => null],
         ];
 
         foreach ($routes as $route) {

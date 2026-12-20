@@ -139,3 +139,36 @@ table api_keys {
     (expires_at)
   }
 }
+
+table settings {
+  id uuid [pk]
+  key varchar [unique]
+  value text
+  group varchar [default: 'general']
+  type varchar [default: 'text']
+  label varchar
+  description text
+  created_by uuid [ref: > users.id, null]
+  created_at timestamp [default: `CURRENT_TIMESTAMP()`]
+  updated_by uuid [ref: > users.id, null]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP()`]
+
+  indexes {
+    (group)
+  }
+}
+
+table notifications {
+  id uuid [pk]
+  type varchar
+  notifiable_type varchar
+  notifiable_id uuid
+  data text
+  read_at timestamp
+  created_at timestamp [default: `CURRENT_TIMESTAMP()`]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP()`]
+
+  indexes {
+    (notifiable_type, notifiable_id)
+  }
+}

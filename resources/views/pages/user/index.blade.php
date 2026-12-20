@@ -326,45 +326,48 @@
         }
     });
 
-    // Delegated modal click listener (clean, no setInterval polling)
-    $(document).on('click', '.modalInterval', function (e) {
-        e.preventDefault();
-        var url = $(this).attr('value');
-        var title = $(this).attr('title') || 'Formulir Pengguna';
+    // Delegated modal click listener (guarded so multi-theme layouts never double-bind)
+    if (!window.__modalIntervalBound) {
+        window.__modalIntervalBound = true;
+        $(document).on('click', '.modalInterval', function (e) {
+            e.preventDefault();
+            var url = $(this).attr('value');
+            var title = $(this).attr('title') || 'Formulir Pengguna';
 
-        if (!url) return;
+            if (!url) return;
 
-        $('#modalIntervalTitle').html(title);
-        $('#modalIntervalContent').html(`
-            <div class="text-center py-5">
-                <div class="spinner-border text-primary" role="status" style="width: 2.2rem; height: 2.2rem;">
-                    <span class="sr-only visually-hidden">Memuat...</span>
-                </div>
-                <div class="text-muted mt-2 small">Memuat konten formulir...</div>
-            </div>
-        `);
-
-        var modalEl = document.getElementById('modalInterval');
-        if (window.bootstrap && window.bootstrap.Modal) {
-            var modalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl, {
-                backdrop: 'static',
-                keyboard: false
-            });
-            modalInstance.show();
-        } else {
-            $('#modalInterval').modal({backdrop: 'static', keyboard: false});
-        }
-
-        $('#modalIntervalContent').load(url, function (response, status, xhr) {
-            if (status === "error") {
-                $('#modalIntervalContent').html(`
-                    <div class="alert alert-danger m-3" role="alert">
-                        <i class="fa fa-exclamation-triangle me-2"></i> Gagal memuat formulir. Silakan segarkan halaman dan coba lagi.
+            $('#modalIntervalTitle').text(title);
+            $('#modalIntervalContent').html(`
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status" style="width: 2.2rem; height: 2.2rem;">
+                        <span class="sr-only visually-hidden">Memuat...</span>
                     </div>
-                `);
+                    <div class="text-muted mt-2 small">Memuat konten formulir...</div>
+                </div>
+            `);
+
+            var modalEl = document.getElementById('modalInterval');
+            if (window.bootstrap && window.bootstrap.Modal) {
+                var modalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl, {
+                    backdrop: 'static',
+                    keyboard: false
+                });
+                modalInstance.show();
+            } else {
+                $('#modalInterval').modal({backdrop: 'static', keyboard: false});
             }
+
+            $('#modalIntervalContent').load(url, function (response, status, xhr) {
+                if (status === "error") {
+                    $('#modalIntervalContent').html(`
+                        <div class="alert alert-danger m-3" role="alert">
+                            <i class="fa fa-exclamation-triangle me-2"></i> Gagal memuat formulir. Silakan segarkan halaman dan coba lagi.
+                        </div>
+                    `);
+                }
+            });
         });
-    });
+    }
 
     // Delegated Toggle Switch Change Listener (AJAX Status Update)
     $(document).on('change', '.toggle-status-input', function () {
@@ -407,8 +410,9 @@
                         $label.text('Nonaktif').removeClass('text-success').addClass('text-muted');
                     }
 
-                    if (typeof swal !== 'undefined') {
-                        const Toast = swal.mixin({
+                    const swalClient = window.Swal || window.swal;
+                    if (swalClient) {
+                        const Toast = swalClient.mixin({
                             toast: true,
                             position: 'top-end',
                             showConfirmButton: false,
@@ -416,7 +420,7 @@
                             timerProgressBar: true
                         });
                         Toast.fire({
-                            icon: 'success',
+                            type: 'success',
                             title: response.message
                         });
                     }
@@ -427,9 +431,10 @@
                     } else {
                         $label.text('Nonaktif').removeClass('text-success').addClass('text-muted');
                     }
-                    if (typeof swal !== 'undefined') {
-                        swal.fire({
-                            icon: 'warning',
+                    const swalClient = window.Swal || window.swal;
+                    if (swalClient) {
+                        swalClient.fire({
+                            type: 'warning',
                             title: 'Perhatian',
                             text: response.message || 'Gagal memperbarui status.'
                         });
@@ -449,9 +454,10 @@
                 if (xhr.responseJSON && xhr.responseJSON.message) {
                     errorMsg = xhr.responseJSON.message;
                 }
-                if (typeof swal !== 'undefined') {
-                    swal.fire({
-                        icon: 'error',
+                const swalClient = window.Swal || window.swal;
+                if (swalClient) {
+                    swalClient.fire({
+                        type: 'error',
                         title: 'Gagal',
                         text: errorMsg
                     });
@@ -680,14 +686,19 @@
                                             <i class="fa fa-key"></i>
                                         </a>
 
-                                        {{-- 3. Impersonasi (hanya jika bukan akun sendiri) --}}
+                                        {{-- 3. Impersonasi (POST form for CSRF protection; hanya jika bukan akun sendiri) --}}
                                         @if(auth()->id() !== $item->id)
-                                            <a href="{{ route('impersonate', $item->id) }}" 
-                                               class="btn-action-icon btn-action-impersonate tooltips" 
-                                               data-original-title="Masuk Sebagai Pengguna (Impersonasi)"
-                                               title="Masuk Sebagai Pengguna">
-                                                <i class="fa fa-user-secret"></i>
-                                            </a>
+                                            @if($item->is_active && !session('impersonated_by'))
+                                                <form action="{{ route('impersonate', $item->id) }}" method="POST" class="d-inline m-0">
+                                                    @csrf
+                                                    <button type="submit"
+                                                            class="btn-action-icon btn-action-impersonate tooltips"
+                                                            data-original-title="Masuk Sebagai Pengguna (Impersonasi)"
+                                                            title="Masuk Sebagai Pengguna">
+                                                        <i class="fa fa-user-secret"></i>
+                                                    </button>
+                                                </form>
+                                            @endif
 
                                             {{-- 4. Hapus Pengguna --}}
                                             <form action="{{ route('user.destroy', $item->id) }}" method="POST" class="d-inline m-0">

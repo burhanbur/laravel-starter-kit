@@ -22,7 +22,6 @@ class User extends Authenticatable implements JWTSubject
     public $incrementing = false;
     protected $keyType = 'string';
     protected $customClaims = [];
-    protected $dates = ['deleted_at'];
 
     /**
      * The attributes that are mass assignable.

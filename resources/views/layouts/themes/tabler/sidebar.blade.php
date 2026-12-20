@@ -27,7 +27,12 @@
                 <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
                     <div class="dropdown-item-text text-muted small">{{ auth()->user()->email ?? '' }}</div>
                     <div class="dropdown-divider"></div>
-                    <a href="{{ route('logout') }}" class="dropdown-item text-danger"><i class="ti ti-logout me-2"></i> Logout</a>
+                    <a href="{{ route('profile.index') }}" class="dropdown-item"><i class="ti ti-user me-2"></i> Profil Saya</a>
+                    <a href="{{ route('notification.index') }}" class="dropdown-item"><i class="ti ti-bell me-2"></i> Notifikasi</a>
+                    <form method="POST" action="{{ route('logout') }}" class="m-0">
+                        @csrf
+                        <button type="submit" class="dropdown-item text-danger"><i class="ti ti-logout me-2"></i> Logout</button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -46,7 +51,7 @@
                 @foreach($menus['sidebar'] as $key => $menu)
                     @if (empty($menu->children) || count($menu->children) == 0)
                         <li class="nav-item @if(!empty($menu->is_active)) active @endif">
-                            <a class="nav-link" href="{{ $menu->route_name ? route($menu->route_name) : 'javascript:void(0);' }}">
+                            <a class="nav-link" href="{{ ($menu->route_name && \Illuminate\Support\Facades\Route::has($menu->route_name)) ? route($menu->route_name) : 'javascript:void(0);' }}">
                                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                                     <i class="{{ $menu->icon ?? 'ti ti-point' }} fs-2"></i>
                                 </span>
@@ -68,7 +73,7 @@
                                 <div class="dropdown-menu-columns">
                                     <div class="dropdown-menu-column">
                                         @foreach ($menu->children as $subMenu)
-                                            <a class="dropdown-item @if(!empty($subMenu->is_active)) active @endif" href="{{ $subMenu->route_name ? route($subMenu->route_name) : 'javascript:void(0);' }}">
+                                            <a class="dropdown-item @if(!empty($subMenu->is_active)) active @endif" href="{{ ($subMenu->route_name && \Illuminate\Support\Facades\Route::has($subMenu->route_name)) ? route($subMenu->route_name) : 'javascript:void(0);' }}">
                                                 {{ $subMenu->name }}
                                             </a>
                                         @endforeach

@@ -12,7 +12,7 @@
                     @foreach ($menus['topbar'] as $menu)
                         @if (empty($menu->children) || count($menu->children) == 0)
                             <div class="nav-item me-3">
-                                <a class="nav-link @if(!empty($menu->is_active)) active fw-bold text-primary @endif" href="{{ $menu->route_name ? route($menu->route_name) : 'javascript:void(0);' }}">
+                                <a class="nav-link @if(!empty($menu->is_active)) active fw-bold text-primary @endif" href="{{ ($menu->route_name && \Illuminate\Support\Facades\Route::has($menu->route_name)) ? route($menu->route_name) : 'javascript:void(0);' }}">
                                     {{ $menu->name }}
                                 </a>
                             </div>
@@ -25,7 +25,7 @@
                                 <ul class="dropdown-menu shadow-sm">
                                     @foreach ($menu->children as $child)
                                         <li>
-                                            <a class="dropdown-item @if(!empty($child->is_active)) active @endif" href="{{ $child->route_name ? route($child->route_name) : 'javascript:void(0);' }}">
+                                            <a class="dropdown-item @if(!empty($child->is_active)) active @endif" href="{{ ($child->route_name && \Illuminate\Support\Facades\Route::has($child->route_name)) ? route($child->route_name) : 'javascript:void(0);' }}">
                                                 {{ $child->name }}
                                             </a>
                                         </li>
@@ -41,11 +41,27 @@
         <ul class="navbar-nav flex-row align-items-center ms-auto">
             @if(session('impersonated_by'))
                 <li class="nav-item me-3">
-                    <a href="{{ route('leave-impersonate') }}" class="btn btn-sm btn-outline-warning">
-                        <i class="bx bx-user-x me-1"></i> Leave Impersonation
-                    </a>
+                    <form method="POST" action="{{ route('leave-impersonate') }}" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                            <i class="bx bx-user-x me-1"></i> Keluar Impersonasi
+                        </button>
+                    </form>
                 </li>
             @endif
+
+            <!-- Notifications -->
+            @php $unreadNotifCount = unreadNotificationCount(); @endphp
+            <li class="nav-item me-2">
+                <a class="nav-link position-relative" href="{{ route('notification.index') }}" title="Notifikasi">
+                    <i class="bx bx-bell bx-sm"></i>
+                    @if($unreadNotifCount > 0)
+                        <span class="badge rounded-pill bg-danger" style="position: absolute; top: 2px; right: 0; font-size: 0.65rem; padding: 2px 5px;">
+                            {{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}
+                        </span>
+                    @endif
+                </a>
+            </li>
 
             <!-- User Dropdown -->
             <li class="nav-item navbar-dropdown dropdown-user dropdown">
@@ -73,10 +89,19 @@
                     </li>
                     <li><div class="dropdown-divider"></div></li>
                     <li>
-                        <a class="dropdown-item text-danger" href="{{ route('logout') }}">
-                            <i class="bx bx-power-off me-2"></i>
-                            <span class="align-middle">Log Out</span>
+                        <a class="dropdown-item" href="{{ route('profile.index') }}">
+                            <i class="bx bx-user me-2"></i>
+                            <span class="align-middle">Profil Saya</span>
                         </a>
+                    </li>
+                    <li>
+                        <form method="POST" action="{{ route('logout') }}" class="m-0">
+                            @csrf
+                            <button type="submit" class="dropdown-item text-danger">
+                                <i class="bx bx-power-off me-2"></i>
+                                <span class="align-middle">Log Out</span>
+                            </button>
+                        </form>
                     </li>
                 </ul>
             </li>

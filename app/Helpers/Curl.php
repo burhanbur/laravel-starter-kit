@@ -1,116 +1,72 @@
-<?php 
+<?php
 
-if (!function_exists('postCurl')) {
-    function postCurl($url = '', $params = '', $header = [])
+if (!function_exists('executeCurlRequest')) {
+    function executeCurlRequest(string $method, string $url, $params = null, array $header = [], int $timeout = 30)
     {
-        $headers = array(
-            'Content-Type: application/json',
-        );
+        $isGet = strtoupper($method) === 'GET';
+        $headers = [
+            $isGet ? 'Content-Type: application/x-www-form-urlencoded' : 'Content-Type: application/json',
+        ];
 
-        if ($header) {
+        if (!empty($header)) {
             $headers = array_merge($headers, $header);
+        }
+
+        if ($isGet && !empty($params)) {
+            $separator = str_contains($url, '?') ? '&' : '?';
+            $url .= $separator . http_build_query($params);
         }
 
         $ch = curl_init();
 
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($ch, CURLOPT_POST, 1);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($params));
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+        curl_setopt($ch, CURLOPT_TIMEOUT, $timeout);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+
+        if (!$isGet) {
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, strtoupper($method));
+            if ($params !== null && $params !== '') {
+                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($params));
+            }
+        }
+
         $output = curl_exec($ch);
 
-        curl_close($ch);
-        
-        $data = json_decode($output);
-        
-        return $data;
+        if ($output === false) {
+            return null;
+        }
+
+        return json_decode($output);
+    }
+}
+
+if (!function_exists('postCurl')) {
+    function postCurl($url = '', $params = '', $header = [])
+    {
+        return executeCurlRequest('POST', (string) $url, $params, (array) $header);
     }
 }
 
 if (!function_exists('getCurl')) {
     function getCurl($url = '', $params = '', $header = [])
     {
-        $headers = array(
-            'Content-Type: application/x-www-form-urlencoded',
-        );
-
-        if ($header) {
-            $headers = array_merge($headers, $header);
-        }
-
-        if ($params) {
-            $url .= '?' . http_build_query($params);
-        }
-
-        $ch = curl_init();
-
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        $output = curl_exec($ch);
-
-        curl_close($ch);
-        
-        $data = json_decode($output);
-        
-        return $data;
+        return executeCurlRequest('GET', (string) $url, $params, (array) $header);
     }
 }
 
 if (!function_exists('putCurl')) {
     function putCurl($url = '', $params = '', $header = [])
     {
-        $headers = array(
-            'Content-Type: application/json',
-        );
-
-        if ($header) {
-            $headers = array_merge($headers, $header);
-        }
-
-        $ch = curl_init();
-
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'PUT');
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($params));
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        $output = curl_exec($ch);
-
-        curl_close($ch);
-        
-        $data = json_decode($output);
-        
-        return $data;
+        return executeCurlRequest('PUT', (string) $url, $params, (array) $header);
     }
 }
 
 if (!function_exists('deleteCurl')) {
     function deleteCurl($url = '', $params = '', $header = [])
     {
-        $headers = array(
-            'Content-Type: application/json',
-        );
-
-        if ($header) {
-            $headers = array_merge($headers, $header);
-        }
-
-        $ch = curl_init();
-
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'DELETE');
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($params));
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        $output = curl_exec($ch);
-
-        curl_close($ch);
-        
-        $data = json_decode($output);
-        
-        return $data;
+        return executeCurlRequest('DELETE', (string) $url, $params, (array) $header);
     }
 }

@@ -60,35 +60,41 @@
 	</script>
 	<script>
 		@if(Session::has('notification'))
+			@php
+				$notifLevel = Session::get('notification.level', 'info');
+				$notifMessage = (string) Session::get('notification.message', '');
+				$notifLong = Session::get('notification.longMessage');
+				$notifPosition = Session::get('notification.position', 'top-end');
+				$notifTimer = (int) Session::get('notification.timer', 3000);
+				$notifConfirm = filter_var(Session::get('notification.showConfirmButton', true), FILTER_VALIDATE_BOOLEAN);
+			@endphp
 			@if(Session::get('notification.toast', false))
-				// Toast Mode
-				const Toast = swal.mixin({
+				const Toast = Swal.mixin({
 					toast: true,
-					position: '{{ Session::get('notification.position', 'top-end') }}',
+					position: @json($notifPosition),
 					showConfirmButton: false,
-					timer: {{ Session::get('notification.timer', '3000') }},
+					timer: {{ $notifTimer }},
 					timerProgressBar: true,
-					didOpen: (toast) => {
-						toast.addEventListener('mouseenter', swal.stopTimer)
-						toast.addEventListener('mouseleave', swal.resumeTimer)
+					onOpen: (toast) => {
+						toast.addEventListener('mouseenter', Swal.stopTimer)
+						toast.addEventListener('mouseleave', Swal.resumeTimer)
 					}
 				});
 
 				Toast.fire({
-					icon: '{{ Session::get('notification.level', 'info') }}',
-					title: '{{ Session::get('notification.message') }}'
+					type: @json($notifLevel),
+					title: @json($notifMessage)
 				});
 			@else
-				// Modal Mode
-				swal.fire({
-					title: '{{ Session::get('notification.message') }}',
-					@if(Session::get('notification.longMessage'))
-					text: '{{ Session::get('notification.longMessage') }}',
+				Swal.fire({
+					title: @json($notifMessage),
+					@if($notifLong)
+					text: @json((string) $notifLong),
 					@endif
-					type: '{{ Session::get('notification.level', 'info') }}',
-					showConfirmButton: {{ Session::get('notification.showConfirmButton', 'true') }},
+					type: @json($notifLevel),
+					showConfirmButton: {{ $notifConfirm ? 'true' : 'false' }},
 					@if(Session::get('notification.timer'))
-					timer: {{ Session::get('notification.timer', '1800') }}
+					timer: {{ (int) Session::get('notification.timer', 1800) }}
 					@endif
 				});
 			@endif

@@ -76,14 +76,22 @@
         TableDatatablesEditable.init();
     });
 
-    setInterval(function(){
-        $('.modalInterval').off('click').on('click', function () {
-          $('#modalInterval').modal({backdrop: 'static', keyboard: false}) 
-          
-            $('#modalIntervalContent').load($(this).attr('value'));
-            $('#modalIntervalTitle').html($(this).attr('title'));
+    if (!window.__modalIntervalBound) {
+        window.__modalIntervalBound = true;
+        $(document).on('click', '.modalInterval', function (e) {
+            e.preventDefault();
+            var url = $(this).attr('value');
+            var title = $(this).attr('title') || '';
+            $('#modalIntervalTitle').text(title);
+            $('#modalIntervalContent').html('<div class="p-4 text-center text-muted">Memuat data...</div>').load(url);
+            var modalEl = document.getElementById('modalInterval');
+            if (window.bootstrap && window.bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(modalEl, {backdrop: 'static', keyboard: false}).show();
+            } else {
+                $('#modalInterval').modal({backdrop: 'static', keyboard: false});
+            }
         });
-    }, 500);
+    }
 
     // Filter functionality
     $('#applyFilter').click(function() {
@@ -92,8 +100,8 @@
         var url = '{{ route("route.index") }}';
         var params = [];
         
-        if(module) params.push('module=' + module);
-        if(method) params.push('method=' + method);
+        if(module) params.push('module=' + encodeURIComponent(module));
+        if(method) params.push('method=' + encodeURIComponent(method));
         
         if(params.length > 0) {
             url += '?' + params.join('&');
@@ -283,16 +291,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @php $currentModule = null; @endphp
                                 @foreach($route as $i => $item)
-                                    @if($currentModule !== $item->module)
-                                        @php $currentModule = $item->module; @endphp
-                                        <tr class="table-info">
-                                            <td colspan="6" class="font-weight-bold">
-                                                <i class="fa fa-folder"></i> {{ $item->module }}
-                                            </td>
-                                        </tr>
-                                    @endif
                                     <tr>
                                         <td class="text-center align-middle">{{ $i+1 }}</td>
                                         <td class="align-middle">

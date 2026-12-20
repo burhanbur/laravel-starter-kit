@@ -22,7 +22,17 @@ class UserPermission
         $user = $request->user();
 
         // Rute yang boleh diakses tanpa pengecekan role
-        $excludedRoutes = ['home', 'dashboard'];
+        $excludedRoutes = [
+            'home',
+            'dashboard',
+            'profile.index',
+            'profile.update',
+            'profile.password',
+            'notification.index',
+            'notification.read',
+            'notification.read-all',
+            'notification.destroy',
+        ];
 
         if (in_array($route, $excludedRoutes)) {
             return $next($request);
@@ -32,6 +42,8 @@ class UserPermission
         // Petakan sub-rute aksi ke rute izin utama jika belum terdaftar secara mandiri di database
         $permissionRoute = match ($route) {
             'user.toggle-status' => 'user.update',
+            'api-key.toggle-status', 'api-key.regenerate' => 'api-key.update',
+            'health.clear-cache' => 'health.index',
             default => $route,
         };
 

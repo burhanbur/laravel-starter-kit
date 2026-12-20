@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\ApiKey;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 
 class RevokeApiKey extends Command
 {
@@ -79,6 +80,7 @@ class RevokeApiKey extends Command
             if (!is_null($action)) {
                 Cache::forget('api_key_' . $apiKey->key_hash);
                 Cache::forget('api_rate_limit_' . $apiKey->id);
+                RateLimiter::clear('api_rate_limit_' . $apiKey->id);
                 $this->info("✅ API key successfully {$action}!");
             }
         }

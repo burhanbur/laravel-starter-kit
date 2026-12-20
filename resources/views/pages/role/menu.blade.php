@@ -5,9 +5,9 @@
 @push('styles')
 <style>
     .menu-item-card {
-        background: #fff;
-        border: 1px solid #e2e5ec;
-        border-radius: 4px;
+        background: var(--bs-body-bg, #fff);
+        border: 1px solid rgba(100, 116, 139, 0.22);
+        border-radius: 6px;
         padding: 15px;
         margin-bottom: 15px;
         transition: all 0.3s;
@@ -35,19 +35,20 @@
         margin-right: 10px;
     }
     .preview-sidebar {
-        background: #f7f8fa;
-        border: 1px solid #e2e5ec;
-        border-radius: 4px;
+        background: var(--bs-tertiary-bg, #f7f8fa);
+        border: 1px solid rgba(100, 116, 139, 0.22);
+        border-radius: 6px;
         padding: 20px;
         position: sticky;
         top: 20px;
     }
     .preview-menu-item {
+        position: relative;
         display: flex;
         align-items: center;
         padding: 12px 15px;
         margin-bottom: 5px;
-        background: white;
+        background: var(--bs-body-bg, #ffffff);
         border-radius: 4px;
         cursor: pointer;
         transition: all 0.2s;
@@ -223,7 +224,7 @@
                                                    class="form-control sequence-input" 
                                                    name="sequence[{{ $value->id }}]" 
                                                    value="{{ $value->sequence }}" 
-                                                   min="1" 
+                                                   min="0" 
                                                    step="1"
                                                    required
                                                    placeholder="Contoh: 1, 2, 3...">
@@ -299,9 +300,13 @@
         updateMenuNumbers();
     });
 
+    function escapeHtml(value) {
+        return $('<div>').text(value == null ? '' : String(value)).html();
+    }
+
     function initializeComponents() {
         $('.select2').select2({
-            theme: 'bootstrap4',
+            width: '100%'
         });
 
         // Listen to changes for preview update
@@ -375,18 +380,18 @@
                 }
             });
             
-            // Render each menu type group
+            // Render each menu type group (all dynamic text escaped to prevent XSS)
             Object.keys(menuTypes).forEach(function(typeName) {
-                var typeClass = typeName.toLowerCase().replace(/\s+/g, '-');
+                var typeClass = typeName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 previewHtml += '<div class="mb-3">';
-                previewHtml += '<strong class="menu-type-badge badge-' + typeClass + '">' + typeName + '</strong>';
+                previewHtml += '<strong class="menu-type-badge badge-' + escapeHtml(typeClass) + '">' + escapeHtml(typeName) + '</strong>';
                 
                 // Render root menus
                 menuTypes[typeName].forEach(function(item) {
                     var activeClass = item.active ? '' : ' inactive';
                     previewHtml += '<div class="preview-menu-item' + activeClass + '">';
-                    previewHtml += '<i class="' + item.icon + '"></i>';
-                    previewHtml += '<span>' + item.name + '</span>';
+                    previewHtml += '<i class="' + escapeHtml(item.icon) + '"></i>';
+                    previewHtml += '<span>' + escapeHtml(item.name) + '</span>';
                     if(!item.active) {
                         previewHtml += '<small class="ml-auto">(Nonaktif)</small>';
                     }
@@ -397,8 +402,8 @@
                         if(child.parentId && child.parentId == item.id) {
                             var childActiveClass = child.active ? '' : ' inactive';
                             previewHtml += '<div class="preview-menu-item child' + childActiveClass + '">';
-                            previewHtml += '<i class="' + child.icon + '"></i>';
-                            previewHtml += '<span>' + child.name + '</span>';
+                            previewHtml += '<i class="' + escapeHtml(child.icon) + '"></i>';
+                            previewHtml += '<span>' + escapeHtml(child.name) + '</span>';
                             if(!child.active) {
                                 previewHtml += '<small class="ml-auto">(Nonaktif)</small>';
                             }
@@ -436,7 +441,7 @@
                     // Only add to options if menu is actually selected
                     if(menuId && menuName && menuName !== 'Pilih Menu') {
                         var selected = (currentParent && otherId == currentParent) ? 'selected' : '';
-                        options += '<option value="' + otherId + '" ' + selected + '>' + menuName + '</option>';
+                        options += '<option value="' + escapeHtml(otherId) + '" ' + selected + '>' + escapeHtml(menuName) + '</option>';
                     }
                 }
             });
@@ -472,7 +477,7 @@
         html += '<select class="form-control select2-new menu-select" name="menu_id['+counter+']" required>';
         html += '<option value="">Pilih Menu</option>';
         menuData.forEach(function(menu) {
-            html += '<option value="' + menu.id + '" data-icon="' + menu.icon + '">' + menu.name + '</option>';
+            html += '<option value="' + escapeHtml(menu.id) + '" data-icon="' + escapeHtml(menu.icon) + '">' + escapeHtml(menu.name) + '</option>';
         });
         html += '</select>';
         html += '</div></div>';
@@ -483,7 +488,7 @@
         html += '<select class="form-control select2-new" name="route_id['+counter+']">';
         html += '<option value="">Pilih Route</option>';
         routeData.forEach(function(route) {
-            html += '<option value="' + route.id + '">' + route.name + '</option>';
+            html += '<option value="' + escapeHtml(route.id) + '">' + escapeHtml(route.name) + '</option>';
         });
         html += '</select>';
         html += '</div></div></div>';
@@ -503,7 +508,7 @@
         html += '<label>Tipe Menu <span class="text-danger">*</span></label>';
         html += '<select class="form-control select2-new menu-type-select" name="menu_type_id['+counter+']" required>';
         menuTypeData.forEach(function(type) {
-            html += '<option value="' + type.id + '">' + type.name + '</option>';
+            html += '<option value="' + escapeHtml(type.id) + '">' + escapeHtml(type.name) + '</option>';
         });
         html += '</select>';
         html += '<small class="form-text text-muted">Sidebar, Topbar, atau lainnya</small>';
@@ -513,7 +518,7 @@
         html += '<div class="col-md-6">';
         html += '<div class="form-group">';
         html += '<label>Urutan <span class="text-danger">*</span></label>';
-        html += '<input type="number" class="form-control sequence-input" name="sequence['+counter+']" min="1" step="1" required placeholder="Contoh: 1, 2, 3...">';
+        html += '<input type="number" class="form-control sequence-input" name="sequence['+counter+']" min="0" step="1" required placeholder="Contoh: 0, 1, 2...">';
         html += '<small class="form-text text-muted">Urutan tampilan menu (angka terkecil di atas)</small>';
         html += '</div></div>';
         
@@ -533,7 +538,7 @@
 
         // Initialize select2 for new elements
         $('.select2-new').select2({
-            theme: 'bootstrap4',
+            width: '100%'
         });
         $('.select2-new').removeClass('select2-new');
 

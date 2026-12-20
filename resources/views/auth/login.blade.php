@@ -31,7 +31,7 @@
                 @csrf
 
                 <div class="mb-4">
-                    <label for="email" class="form-label">Email</label>
+                    <label for="identity" class="form-label">Email atau Username</label>
                     <div class="input-group">
                         <span class="input-group-text input-icon">
                             <i class="fa-regular fa-user" aria-hidden="true"></i>
@@ -50,8 +50,8 @@
                     @error('identity')
                         <div class="invalid-feedback d-block">{{ $message }}</div>
                     @enderror
-                    <div class="invalid-feedback d-none" id="">
-                        <i class="fa-solid fa-circle-exclamation me-1"></i>Masukkan alamat email atau username yang valid
+                    <div class="invalid-feedback d-none" id="emailClientError">
+                        <i class="fa-solid fa-circle-exclamation me-1"></i>Masukkan email atau username Anda
                     </div>
                 </div>
 
@@ -124,22 +124,23 @@
         'use strict';
         
         $(document).ready(function(){
-            const $email = $('#email');
+            const $identity = $('#identity');
             const $password = $('#password');
             const $submit = $('#submitBtn');
             const $spinner = $('#submitSpinner');
             const $submitText = $('#submitText');
-            const $emailClientError = $('#emailClientError');
             const $togglePassword = $('#togglePassword');
             const $toggleIcon = $('#toggleIcon');
 
-            // Auto focus on email field with slight delay for better UX
-            setTimeout(function(){ $email.trigger('focus'); }, 300);
+            // Auto focus on identity field
+            setTimeout(function(){ $identity.trigger('focus'); }, 300);
 
-            // Email validation regex
-            function isValidEmail(email){
-                return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-            }
+            // Re-enable submit button when navigating back from browser cache
+            $(window).on('pageshow', function () {
+                $submit.prop('disabled', false);
+                $spinner.addClass('d-none');
+                $submitText.text('Masuk Sekarang');
+            });
 
             // Toggle password visibility with smooth animation
             $togglePassword.on('click', function(){
@@ -157,36 +158,8 @@
                 }, 150);
             });
 
-            // Real-time validation and button state
-            function validateAndUpdateButton(){
-                const emailVal = $.trim($email.val());
-                const passVal = $.trim($password.val());
-                const emailValid = isValidEmail(emailVal);
-                
-                // Email validation feedback
-                if(emailVal.length > 0 && !emailValid){
-                    $email.addClass('is-invalid');
-                    $emailClientError.removeClass('d-none');
-                } else {
-                    $email.removeClass('is-invalid');
-                    $emailClientError.addClass('d-none');
-                }
-
-                // Enable/disable submit button
-                // const canSubmit = emailVal.length > 0 && passVal.length > 0 && emailValid;
-                const canSubmit = true;
-                $submit.prop('disabled', !canSubmit);
-            }
-
-            // Bind validation to input events
-            $email.on('input blur', validateAndUpdateButton);
-            $password.on('input', validateAndUpdateButton);
-            
-            // Initial validation check
-            validateAndUpdateButton();
-
             // Form submission with loading state
-            $('#loginForm').on('submit', function(e){
+            $('#loginForm').on('submit', function(){
                 $submit.prop('disabled', true);
                 $spinner.removeClass('d-none');
                 $submitText.text('Memproses...');

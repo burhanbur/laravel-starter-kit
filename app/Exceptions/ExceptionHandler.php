@@ -50,12 +50,22 @@ class ExceptionHandler
     protected function renderApiResponse(Throwable $e, Request $request): JsonResponse
     {
         $statusCode = $this->getStatusCode($e);
+        $showDebug = !isProduction() && (bool) config('app.debug');
 
-        if (isProduction()) {
+        if ($e instanceof ValidationException) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi gagal.',
+                'errors' => $e->errors(),
+                'timestamp' => now()->toDateTimeString(),
+            ], 422);
+        }
+
+        if ($showDebug) {
+            $message = $e->getMessage() ?: 'Internal Server Error';
+        } else {
             $message = $this->getProductionMessage($statusCode);
             $this->logProductionApiError($e, $request, $message);
-        } else {
-            $message = $e->getMessage() ?: 'Internal Server Error';
         }
 
         $response = [
@@ -64,7 +74,7 @@ class ExceptionHandler
             'timestamp' => now()->toDateTimeString(),
         ];
 
-        if (!isProduction()) {
+        if ($showDebug) {
             $response = array_merge($response, $this->getDebugContext($e, $request));
         }
 

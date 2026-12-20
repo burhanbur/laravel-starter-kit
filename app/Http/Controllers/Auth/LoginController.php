@@ -53,7 +53,27 @@ class LoginController extends Controller
         
         return [
             $field => $identity,
-            'password' => $request->input('password')
+            'password' => $request->input('password'),
+            'is_active' => true,
         ];
+    }
+
+    protected function authenticated(Request $request, $user)
+    {
+        logActivity('LOGIN', 'Auth', "Pengguna {$user->name} berhasil masuk.", $user->id);
+    }
+
+    public function logout(Request $request)
+    {
+        $user = auth()->user();
+        if ($user) {
+            logActivity('LOGOUT', 'Auth', "Pengguna {$user->name} keluar dari sistem.", $user->id);
+        }
+
+        $this->guard()->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return $this->loggedOut($request) ?: redirect('/');
     }
 }

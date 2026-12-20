@@ -59,13 +59,14 @@ class PaymentController extends Controller
     {
         $code = 400;
         $response = [];
-        $uperpayToken = config('uperpay.token');
+        $uperpayToken = (string) config('uperpay.token');
+        $authHeader = (string) $request->header('Authorization', '');
         $data = $request->all();
 
-        if (@apache_request_headers()['authorization'] != 'Bearer ' . $uperpayToken) {
+        if ($uperpayToken === '' || !hash_equals('Bearer ' . $uperpayToken, $authHeader)) {
             $code = 401;
             $errMessage = 'Unauthorized access';
-            Log::error($errMessage);
+            Log::warning($errMessage, ['ip' => $request->ip()]);
             return $this->errorResponse($errMessage, $code);
         }
 
@@ -87,8 +88,10 @@ class PaymentController extends Controller
         } catch (Exception $ex) {
             DB::rollBack();
             $code = 500;
-            $errMessage = 'Internal server error: ' . $ex->getMessage();
-            Log::error($errMessage);
+            Log::error('Uperpay notification error: ' . $ex->getMessage());
+            $errMessage = (!isProduction() && config('app.debug'))
+                ? 'Internal server error: ' . $ex->getMessage()
+                : 'Internal server error.';
             return $this->errorResponse($errMessage, $code);
         }
     }

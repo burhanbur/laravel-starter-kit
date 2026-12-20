@@ -79,6 +79,23 @@ class RoleMenuController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $request->validate([
+            'menu_id' => ['nullable', 'array'],
+            'menu_id.*' => ['nullable', 'exists:menus,id'],
+            'route_id' => ['nullable', 'array'],
+            'route_id.*' => ['nullable', 'exists:routes,id'],
+            'menu_type_id' => ['nullable', 'array'],
+            'menu_type_id.*' => ['nullable', 'exists:menu_types,id'],
+            'sequence' => ['nullable', 'array'],
+            'sequence.*' => ['nullable', 'integer', 'min:0'],
+        ], [
+            'menu_id.*.exists' => 'Menu yang dipilih tidak valid.',
+            'route_id.*.exists' => 'Route yang dipilih tidak valid.',
+            'menu_type_id.*.exists' => 'Tipe menu yang dipilih tidak valid.',
+            'sequence.*.integer' => 'Urutan menu harus berupa angka.',
+            'sequence.*.min' => 'Urutan menu minimal 0.',
+        ]);
+
         DB::beginTransaction();
 
         try {
@@ -100,13 +117,14 @@ class RoleMenuController extends Controller
             // First pass: Create/Update all menus without parent_id
             foreach ($menuIds as $key => $menuId) {
                 if (!empty($menuId)) {
+                    $routeId = !empty($routeIds[$key]) ? $routeIds[$key] : null;
                     $data = [
                         'role_id' => $id,
                         'menu_id' => $menuId,
-                        'route_id' => $routeIds[$key] ?? null,
-                        'menu_type_id' => $menuTypeIds[$key] ?? 1,
-                        'sequence' => $sequences[$key] ?? 0,
-                        'is_active' => isset($isActives[$key]) ? true : false,
+                        'route_id' => $routeId,
+                        'menu_type_id' => !empty($menuTypeIds[$key]) ? (int) $menuTypeIds[$key] : 1,
+                        'sequence' => isset($sequences[$key]) && $sequences[$key] !== '' ? (int) $sequences[$key] : 0,
+                        'is_active' => isset($isActives[$key]),
                         'parent_id' => null, // Will set in second pass
                         'updated_by' => auth()->user()->id,
                     ];
@@ -123,45 +141,59 @@ class RoleMenuController extends Controller
                         $newMenu = RoleMenu::create($data);
                         $processedIds[] = $newMenu->id;
                         $keyToIdMap[$key] = $newMenu->id; // Map counter to new ID
-                        Log::info("Created new menu: key={$key}, id={$newMenu->id}");
                     }
                 }
             }
 
-            // Second pass: Update parent_id relationships using the mapping
+            // Second pass: Update parent_id relationships safely (prevent self-reference & cycles)
+            $parentAssignments = [];
             foreach ($menuIds as $key => $menuId) {
-                if (!empty($menuId)) {
-                    $parentIdFromForm = $parentIds[$key] ?? null;
-                    
-                    // Get the actual database ID for this menu
-                    $actualMenuId = $keyToIdMap[$key] ?? null;
-                    
-                    if ($actualMenuId) {
-                        // Map parent_id from form key to actual database ID
-                        $actualParentId = null;
-                        if (!empty($parentIdFromForm) && isset($keyToIdMap[$parentIdFromForm])) {
-                            $actualParentId = $keyToIdMap[$parentIdFromForm];
-                        }
-                        
-                        Log::info("Setting parent for menu", [
-                            'menu_key' => $key,
-                            'menu_id' => $actualMenuId,
-                            'parent_key_from_form' => $parentIdFromForm,
-                            'actual_parent_id' => $actualParentId
-                        ]);
-                        
-                        // Update the parent_id
-                        RoleMenu::where('id', $actualMenuId)->update([
-                            'parent_id' => $actualParentId
-                        ]);
-                    }
+                if (empty($menuId)) {
+                    continue;
                 }
+
+                $actualMenuId = $keyToIdMap[$key] ?? null;
+                if (!$actualMenuId) {
+                    continue;
+                }
+
+                $parentIdFromForm = $parentIds[$key] ?? null;
+                $actualParentId = (!empty($parentIdFromForm) && isset($keyToIdMap[$parentIdFromForm]))
+                    ? $keyToIdMap[$parentIdFromForm]
+                    : null;
+
+                // Prevent self-parenting
+                if ($actualParentId === $actualMenuId) {
+                    $actualParentId = null;
+                }
+
+                $parentAssignments[$actualMenuId] = $actualParentId;
+            }
+
+            // Break any circular references
+            foreach ($parentAssignments as $childId => $parentId) {
+                $visited = [$childId => true];
+                $cursor = $parentId;
+                while ($cursor !== null) {
+                    if (isset($visited[$cursor])) {
+                        $parentAssignments[$childId] = null;
+                        break;
+                    }
+                    $visited[$cursor] = true;
+                    $cursor = $parentAssignments[$cursor] ?? null;
+                }
+
+                RoleMenu::where('id', $childId)->update([
+                    'parent_id' => $parentAssignments[$childId],
+                ]);
             }
 
             // Delete menus that are no longer in the form
             RoleMenu::where('role_id', $id)
                 ->whereNotIn('id', $processedIds)
                 ->delete();
+
+            logActivity('UPDATE', 'Role Menu', "Memperbarui konfigurasi menu untuk peran {$role->name}.");
 
             DB::commit();
             Session::flash('notification', ['level' => 'success', 'message' => 'Konfigurasi menu role berhasil diperbarui.']);

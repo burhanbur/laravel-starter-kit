@@ -19,11 +19,25 @@
 
             @if(session('impersonated_by'))
                 <div class="nav-item me-3">
-                    <a href="{{ route('leave-impersonate') }}" class="btn btn-sm btn-outline-warning">
-                        <i class="ti ti-user-x me-1"></i> Leave Impersonation
-                    </a>
+                    <form method="POST" action="{{ route('leave-impersonate') }}" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-warning">
+                            <i class="ti ti-user-x me-1"></i> Keluar Impersonasi
+                        </button>
+                    </form>
                 </div>
             @endif
+
+            <!-- Notifications -->
+            @php $unreadNotifCount = unreadNotificationCount(); @endphp
+            <div class="nav-item me-2">
+                <a href="{{ route('notification.index') }}" class="nav-link px-2 position-relative" title="Notifikasi" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                    <i class="ti ti-bell fs-2"></i>
+                    @if($unreadNotifCount > 0)
+                        <span class="badge bg-red text-red-fg badge-notification badge-pill">{{ $unreadNotifCount > 99 ? '99+' : $unreadNotifCount }}</span>
+                    @endif
+                </a>
+            </div>
 
             <!-- User Menu -->
             <div class="nav-item dropdown">
@@ -41,9 +55,15 @@
                         Signed in as <strong>{{ auth()->user()->email ?? '' }}</strong>
                     </div>
                     <div class="dropdown-divider"></div>
-                    <a href="{{ route('logout') }}" class="dropdown-item text-danger">
-                        <i class="ti ti-logout me-2"></i> Logout
+                    <a href="{{ route('profile.index') }}" class="dropdown-item">
+                        <i class="ti ti-user me-2"></i> Profil Saya
                     </a>
+                    <form method="POST" action="{{ route('logout') }}" class="m-0">
+                        @csrf
+                        <button type="submit" class="dropdown-item text-danger">
+                            <i class="ti ti-logout me-2"></i> Logout
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -54,7 +74,7 @@
                     @foreach ($menus['topbar'] as $menu)
                         @if (empty($menu->children) || count($menu->children) == 0)
                             <li class="nav-item @if(!empty($menu->is_active)) active @endif">
-                                <a class="nav-link" href="{{ $menu->route_name ? route($menu->route_name) : 'javascript:void(0);' }}">
+                                <a class="nav-link" href="{{ ($menu->route_name && \Illuminate\Support\Facades\Route::has($menu->route_name)) ? route($menu->route_name) : 'javascript:void(0);' }}">
                                     <span class="nav-link-icon d-md-none d-lg-inline-block">
                                         <i class="{{ $menu->icon ?? 'ti ti-point' }} fs-2"></i>
                                     </span>
@@ -71,7 +91,7 @@
                                 </a>
                                 <div class="dropdown-menu">
                                     @foreach ($menu->children as $child)
-                                        <a class="dropdown-item @if(!empty($child->is_active)) active @endif" href="{{ $child->route_name ? route($child->route_name) : 'javascript:void(0);' }}">
+                                        <a class="dropdown-item @if(!empty($child->is_active)) active @endif" href="{{ ($child->route_name && \Illuminate\Support\Facades\Route::has($child->route_name)) ? route($child->route_name) : 'javascript:void(0);' }}">
                                             {{ $child->name }}
                                         </a>
                                     @endforeach

@@ -15,7 +15,7 @@ class StoreRouteRequest extends BaseFormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', 'unique:routes,name'],
             'method' => ['required', 'string', 'in:GET,POST,PUT,PATCH,DELETE'],
             'module' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:500'],
@@ -32,6 +32,7 @@ class StoreRouteRequest extends BaseFormRequest
         return [
             'name.required' => 'Nama route wajib diisi',
             'name.max' => 'Nama route maksimal 255 karakter',
+            'name.unique' => 'Nama route sudah digunakan',
             'method.required' => 'Method wajib diisi',
             'method.in' => 'Method harus salah satu dari: GET, POST, PUT, PATCH, DELETE',
             'module.required' => 'Module wajib diisi',

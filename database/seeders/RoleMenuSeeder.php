@@ -33,12 +33,20 @@ class RoleMenuSeeder extends Seeder
         $menusMenu = Menu::where('name', 'Manajemen Menu')->first();
         $routesMenu = Menu::where('name', 'Manajemen Route')->first();
         $rolesMenu = Menu::where('name', 'Manajemen Peran')->first();
+        $apiKeyMenu = Menu::where('name', 'API Key')->first();
+        $activityLogMenu = Menu::where('name', 'Log Aktivitas')->first();
+        $settingMenu = Menu::where('name', 'Pengaturan Aplikasi')->first();
+        $healthMenu = Menu::where('name', 'Kesehatan Sistem')->first();
 
         // Get routes
         $usersIndexRoute = Route::where('name', 'user.index')->first();
         $menusIndexRoute = Route::where('name', 'menu.index')->first();
         $routesIndexRoute = Route::where('name', 'route.index')->first();
         $rolesIndexRoute = Route::where('name', 'role.index')->first();
+        $apiKeyIndexRoute = Route::where('name', 'api-key.index')->first();
+        $activityLogIndexRoute = Route::where('name', 'activity-log.index')->first();
+        $settingIndexRoute = Route::where('name', 'setting.index')->first();
+        $healthIndexRoute = Route::where('name', 'health.index')->first();
 
         // 1. Sidebar Menu: Manajemen Pengguna
         if ($usersMenu && $usersIndexRoute) {
@@ -109,6 +117,66 @@ class RoleMenuSeeder extends Seeder
                     'route_id' => $rolesIndexRoute->id,
                     'menu_type_id' => MenuType::TOPBAR,
                     'sequence' => 3,
+                    'is_active' => true,
+                    'created_by' => null,
+                    'updated_by' => null,
+                ]);
+            }
+
+            // 2.4 API Key
+            if ($apiKeyMenu && $apiKeyIndexRoute) {
+                RoleMenu::create([
+                    'parent_id' => $konfigurasiRoleMenu->id,
+                    'role_id' => $superadminRole->id,
+                    'menu_id' => $apiKeyMenu->id,
+                    'route_id' => $apiKeyIndexRoute->id,
+                    'menu_type_id' => MenuType::TOPBAR,
+                    'sequence' => 4,
+                    'is_active' => true,
+                    'created_by' => null,
+                    'updated_by' => null,
+                ]);
+            }
+
+            // 2.5 Log Aktivitas
+            if ($activityLogMenu && $activityLogIndexRoute) {
+                RoleMenu::create([
+                    'parent_id' => $konfigurasiRoleMenu->id,
+                    'role_id' => $superadminRole->id,
+                    'menu_id' => $activityLogMenu->id,
+                    'route_id' => $activityLogIndexRoute->id,
+                    'menu_type_id' => MenuType::TOPBAR,
+                    'sequence' => 5,
+                    'is_active' => true,
+                    'created_by' => null,
+                    'updated_by' => null,
+                ]);
+            }
+
+            // 2.6 Pengaturan Aplikasi
+            if ($settingMenu && $settingIndexRoute) {
+                RoleMenu::create([
+                    'parent_id' => $konfigurasiRoleMenu->id,
+                    'role_id' => $superadminRole->id,
+                    'menu_id' => $settingMenu->id,
+                    'route_id' => $settingIndexRoute->id,
+                    'menu_type_id' => MenuType::TOPBAR,
+                    'sequence' => 6,
+                    'is_active' => true,
+                    'created_by' => null,
+                    'updated_by' => null,
+                ]);
+            }
+
+            // 2.7 Kesehatan Sistem
+            if ($healthMenu && $healthIndexRoute) {
+                RoleMenu::create([
+                    'parent_id' => $konfigurasiRoleMenu->id,
+                    'role_id' => $superadminRole->id,
+                    'menu_id' => $healthMenu->id,
+                    'route_id' => $healthIndexRoute->id,
+                    'menu_type_id' => MenuType::TOPBAR,
+                    'sequence' => 7,
                     'is_active' => true,
                     'created_by' => null,
                     'updated_by' => null,

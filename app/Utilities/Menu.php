@@ -22,6 +22,10 @@ class Menu
             'other' => [],
         ];
 
+        if (!$userId) {
+            return $menus;
+        }
+
         try {
             $data = DB::select("
                 SELECT DISTINCT
@@ -32,6 +36,7 @@ class Menu
                 JOIN user_roles AS ur ON ur.role_id = r.id
                 LEFT JOIN routes AS ro ON ro.id = rm.route_id
                 WHERE ur.user_id = ?
+                    AND r.deleted_at IS NULL
                     AND m.deleted_at IS NULL
                     AND rm.is_active = true
                 ORDER BY rm.sequence ASC

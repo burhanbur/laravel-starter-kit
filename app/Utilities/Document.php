@@ -23,21 +23,41 @@ class Document
      */
     protected function normalizePath(?string $folder, string $filename = ''): string
     {
+        if (str_contains($filename, '..') || str_contains($filename, '/') || str_contains($filename, '\\')) {
+            throw new BadRequestHttpException('Invalid filename.');
+        }
+
         if (!$folder) {
             return $filename;
         }
 
-        $folder = trim($folder, '/\\');
-        $folder = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $folder);
+        $segments = array_filter(
+            preg_split('#[\\\\/]+#', trim($folder, '/\\')) ?: [],
+            fn (string $segment) => $segment !== '' && $segment !== '.'
+        );
 
-        return $filename ? $folder . DIRECTORY_SEPARATOR . $filename : $folder;
+        foreach ($segments as $segment) {
+            if ($segment === '..') {
+                throw new BadRequestHttpException('Invalid folder path.');
+            }
+        }
+
+        $normalizedFolder = implode(DIRECTORY_SEPARATOR, $segments);
+
+        if ($normalizedFolder === '') {
+            return $filename;
+        }
+
+        return $filename ? $normalizedFolder . DIRECTORY_SEPARATOR . $filename : $normalizedFolder;
     }
 
     public function saveDocs(UploadedFile $file, string $title, ?string $folder = null, $id = null): string
     {
-        // Generate unique filename
-        $suffix = $id ? '-' . $id : '';
-        $fileName = Str::slug($title) . '-' . date('YmdHis') . $suffix . '.' . $file->getClientOriginalExtension();
+        // Generate unique filename using server-guessed extension (falls back to client extension)
+        $extension = $file->guessExtension() ?: $file->getClientOriginalExtension();
+        $extension = preg_replace('/[^a-zA-Z0-9]/', '', (string) $extension) ?: 'bin';
+        $suffix = $id ? '-' . Str::slug((string) $id) : '';
+        $fileName = Str::slug($title) . '-' . date('YmdHis') . $suffix . '.' . $extension;
 
         // Prepare folder path with proper separator
         $folderPath = $folder ? $this->normalizePath($folder) : '';

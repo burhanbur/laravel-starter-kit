@@ -11,7 +11,7 @@ $(document.body).on('click', '.js-submit-confirm', function (event) {
     cancelButtonText: "Batal",
     closeOnConfirm: true
   }).then(function(result) {
-    if (result.value) {
+    if (result.value || result.isConfirmed) {
       $form.submit()
     }
   });
@@ -30,7 +30,7 @@ $(document.body).on('click', '.js-confirm', function (event) {
     cancelButtonText: "Batal",
     closeOnConfirm: true
   }).then(function(result) {
-    if (result.value) {
+    if (result.value || result.isConfirmed) {
       $form.submit()
     }
   });
@@ -60,8 +60,8 @@ $(document.body).on('click', '.detail-with-modal', function (event) {
     $(this).attr('href'),
     function(response, status, xhr) {
       if (status === 'error') {
-        //console.log('got here');
-        $(myModal+'.modal-content').html('<p>Maaf, terjadi kesalahan program :' + xhr.status + ' ' + xhr.statusText+ '</p>');
+        var $msg = $('<p>').text('Maaf, terjadi kesalahan program: ' + xhr.status + ' ' + xhr.statusText);
+        $(myModal + ' .modal-content').empty().append($msg);
       }
       return this;
     }

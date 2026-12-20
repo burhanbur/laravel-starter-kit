@@ -21,7 +21,7 @@
         @foreach($menus['sidebar'] as $key => $menu)
             @if (empty($menu->children) || count($menu->children) == 0)
                 <li class="menu-item @if(!empty($menu->is_active)) active @endif">
-                    <a href="{{ $menu->route_name ? route($menu->route_name) : 'javascript:void(0);' }}" class="menu-link">
+                    <a href="{{ ($menu->route_name && \Illuminate\Support\Facades\Route::has($menu->route_name)) ? route($menu->route_name) : 'javascript:void(0);' }}" class="menu-link">
                         <i class="menu-icon tf-icons {{ $menu->icon ? (str_contains($menu->icon, 'bx') ? $menu->icon : 'bx bx-chevron-right') : 'bx bx-chevron-right' }}"></i>
                         <div class="menu-text">{{ $menu->name }}</div>
                     </a>
@@ -39,7 +39,7 @@
                     <ul class="menu-sub list-unstyled ps-4">
                         @foreach ($menu->children as $subMenu)
                             <li class="menu-item @if(!empty($subMenu->is_active)) active @endif">
-                                <a href="{{ $subMenu->route_name ? route($subMenu->route_name) : 'javascript:void(0);' }}" class="menu-link">
+                                <a href="{{ ($subMenu->route_name && \Illuminate\Support\Facades\Route::has($subMenu->route_name)) ? route($subMenu->route_name) : 'javascript:void(0);' }}" class="menu-link">
                                     <div class="menu-text">{{ $subMenu->name }}</div>
                                 </a>
                             </li>

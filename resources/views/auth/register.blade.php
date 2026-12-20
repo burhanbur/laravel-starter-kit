@@ -3,18 +3,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Register — Laravel Starter Kit</title>
+    <title>{{ config('app.alias') }} | Register</title>
     <link rel="icon" href="{{ asset('assets/images/favicon.svg') }}" type="image/svg+xml">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
 
-    <!-- Bootstrap CSS (local) -->
-    <link href="{{  asset('assets/plugins/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
-    <!-- Font Awesome -->
+    <link href="{{ asset('assets/plugins/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/plugins/fontawesome/css/all.min.css') }}" rel="stylesheet">
-    <!-- Shared auth styles -->
     <link href="{{ asset('assets/css/auth.css') }}" rel="stylesheet">
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -28,12 +24,23 @@
         </div>
 
         <div class="form-section">
-            <form method="POST" action="#" id="registerForm" novalidate>
+            <form method="POST" action="{{ route('register') }}" id="registerForm">
                 @csrf
 
                 <div class="mb-3">
                     <label for="name" class="form-label">Nama Lengkap</label>
-                    <input type="text" class="form-control" id="name" name="name" placeholder="Nama lengkap" required>
+                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name') }}" placeholder="Nama lengkap" required autofocus>
+                    @error('name')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control @error('username') is-invalid @enderror" id="username" name="username" value="{{ old('username') }}" placeholder="Contoh: budi_santoso" required>
+                    @error('username')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
@@ -42,8 +49,11 @@
                         <span class="input-group-text input-icon">
                             <i class="fa-regular fa-envelope" aria-hidden="true"></i>
                         </span>
-                        <input type="email" class="form-control" id="email" name="email" placeholder="nama@example.com" required>
+                        <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" placeholder="nama@example.com" required>
                     </div>
+                    @error('email')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
@@ -52,11 +62,14 @@
                         <span class="input-group-text input-icon">
                             <i class="fa-solid fa-lock" aria-hidden="true"></i>
                         </span>
-                        <input type="password" class="form-control" id="password" name="password" placeholder="Buat password" required>
+                        <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" placeholder="Minimal 8 karakter" required>
                     </div>
+                    @error('password')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <div class="mb-3">
+                <div class="mb-4">
                     <label for="password_confirmation" class="form-label">Konfirmasi Password</label>
                     <div class="input-group">
                         <span class="input-group-text input-icon">
@@ -73,26 +86,24 @@
                 </div>
 
                 <div class="text-center" style="color: var(--text-muted); font-size: 14px;">
-                    Sudah punya akun? <a href="{{ route('login') ?? url('/login') }}">Masuk</a>
+                    Sudah punya akun? <a href="{{ route('login') }}">Masuk</a>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- jQuery + Bootstrap JS -->
 <script src="{{ asset('assets/plugins/jquery/dist/jquery.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-
 <script>
-    (function($){
-        'use strict';
-        $(document).ready(function(){
-            $('#registerForm').on('submit', function(e){
-                e.preventDefault();
-                // demo: show an alert
-                alert('Form registrasi siap dikirim (demo).');
-            });
+    (function ($) {
+        $('#registerForm').on('submit', function () {
+            $('#submitBtnReg').prop('disabled', true);
+            $('#submitTextReg').text('Memproses...');
+        });
+        $(window).on('pageshow', function () {
+            $('#submitBtnReg').prop('disabled', false);
+            $('#submitTextReg').text('Daftar Sekarang');
         });
     })(jQuery);
 </script>

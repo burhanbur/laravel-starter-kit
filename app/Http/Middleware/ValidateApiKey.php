@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 use App\Models\ApiKey;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use App\Traits\ApiResponse;
 
 class ValidateApiKey
@@ -18,7 +19,7 @@ class ValidateApiKey
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next, string $permission = null): Response
+    public function handle(Request $request, Closure $next, ?string $permission = null): Response
     {
         $apiKey = $request->header('X-API-KEY');
 
@@ -82,21 +83,23 @@ class ValidateApiKey
                     403
                 );
             } else {
-                // Apply custom rate limiting based on API key
+                // Atomic per-key rate limiting (60s window)
                 $rateLimitKey = 'api_rate_limit_' . $apiKeyModel->id;
-                $attempts = Cache::get($rateLimitKey, 0);
+                $maxAttempts = max(1, (int) $apiKeyModel->rate_limit);
 
-                if ($attempts >= $apiKeyModel->rate_limit) {
+                if (RateLimiter::tooManyAttempts($rateLimitKey, $maxAttempts)) {
+                    $retryAfter = RateLimiter::availableIn($rateLimitKey);
                     $error = $this->errorResponse(
-                        'Rate limit exceeded. Please try again later.',
+                        'Rate limit exceeded. Please try again in ' . $retryAfter . ' seconds.',
                         429
                     );
                 } else {
-                    Cache::put($rateLimitKey, $attempts + 1, now()->addMinute());
+                    RateLimiter::hit($rateLimitKey, 60);
 
-                    // Record usage (async to not block request)
-                    dispatch(function () use ($apiKeyModel) {
-                        $apiKeyModel->recordUsage();
+                    // Record usage asynchronously without mutating updated_at or firing model events
+                    $apiKeyId = $apiKeyModel->id;
+                    dispatch(function () use ($apiKeyId) {
+                        ApiKey::whereKey($apiKeyId)->update(['last_used_at' => now()]);
                     })->afterResponse();
 
                     // Attach API key to request for later use

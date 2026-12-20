@@ -17,7 +17,7 @@
 							@if (empty($menu->children) || count($menu->children) == 0)
 								{{-- Standalone menu without children --}}
 								<li class="kt-menu__item  @if(!empty($menu->is_active)) kt-menu__item--active @endif" aria-haspopup="true">
-									<a href="{{ $menu->route_name ? route($menu->route_name) : 'javascript:void(0);' }}" class="kt-menu__link ">
+									<a href="{{ ($menu->route_name && \Illuminate\Support\Facades\Route::has($menu->route_name)) ? route($menu->route_name) : 'javascript:void(0);' }}" class="kt-menu__link ">
 										<i class="kt-menu__link-icon {{ $menu->icon ?? 'fa fa-dot-circle' }}"></i>
 										<span class="kt-menu__link-text">{{ $menu->name }}</span>
 									</a>
@@ -41,7 +41,7 @@
 
 											@foreach ($menu->children as $subMenu)
 												<li class="kt-menu__item @if(!empty($subMenu->is_active)) kt-menu__item--active @endif" aria-haspopup="true">
-													<a href="{{ $subMenu->route_name ? route($subMenu->route_name) : 'javascript:void(0);' }}" class="kt-menu__link ">
+													<a href="{{ ($subMenu->route_name && \Illuminate\Support\Facades\Route::has($subMenu->route_name)) ? route($subMenu->route_name) : 'javascript:void(0);' }}" class="kt-menu__link ">
 														<i class="kt-menu__link-bullet kt-menu__link-bullet--dot"><span></span></i>
 														<span class="kt-menu__link-text">{{ $subMenu->name }}</span>
 													</a>

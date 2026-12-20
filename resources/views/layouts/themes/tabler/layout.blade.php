@@ -200,6 +200,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js"></script>
     <script src="{{ asset('assets/plugins/sweetalert2/dist/sweetalert2.min.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="{{ asset('assets/custom/config.js') }}"></script>
 
     <script>
         // Dark/Light mode persistence for Tabler
@@ -260,17 +261,23 @@
                 }
             });
 
-            // Modal Interval Handler
+            // Modal Interval Handler (guard against duplicate bindings)
+            window.__modalIntervalBound = true;
             $(document).on('click', '.modalInterval', function (e) {
+                e.preventDefault();
                 var target = $(this).data('bs-target') || $(this).data('target') || '#modalInterval';
                 var url = $(this).attr('value') || $(this).data('url');
                 var title = $(this).attr('title') || $(this).data('title');
                 
                 if (url && $('#modalIntervalContent').length) {
-                    $('#modalIntervalContent').html('<div class="p-4 text-center text-muted">Memuat data...</div>').load(url);
+                    $('#modalIntervalContent').html('<div class="p-4 text-center text-muted">Memuat data...</div>').load(url, function(res, status) {
+                        if (status === 'error') {
+                            $('#modalIntervalContent').html('<div class="p-4 text-danger">Gagal memuat formulir. Silakan coba lagi.</div>');
+                        }
+                    });
                 }
                 if (title && $('#modalIntervalTitle').length) {
-                    $('#modalIntervalTitle').html(title);
+                    $('#modalIntervalTitle').text(title);
                 }
                 if ($(target).length) {
                     var modal = bootstrap.Modal.getOrCreateInstance($(target)[0], {backdrop: 'static', keyboard: false});
@@ -279,30 +286,38 @@
             });
         });
 
-        // SweetAlert notification handler
+        // SweetAlert2 v8 notification handler (XSS-safe)
         @if(Session::has('notification'))
+            @php
+                $notifLevel = Session::get('notification.level', 'info');
+                $notifMessage = (string) Session::get('notification.message', '');
+                $notifLong = Session::get('notification.longMessage');
+                $notifPosition = Session::get('notification.position', 'top-end');
+                $notifTimer = (int) Session::get('notification.timer', 3000);
+                $notifConfirm = filter_var(Session::get('notification.showConfirmButton', true), FILTER_VALIDATE_BOOLEAN);
+            @endphp
             @if(Session::get('notification.toast', false))
                 const Toast = Swal.mixin({
                     toast: true,
-                    position: '{{ Session::get('notification.position', 'top-end') }}',
+                    position: @json($notifPosition),
                     showConfirmButton: false,
-                    timer: {{ Session::get('notification.timer', '3000') }},
+                    timer: {{ $notifTimer }},
                     timerProgressBar: true
                 });
                 Toast.fire({
-                    icon: '{{ Session::get('notification.level', 'info') }}',
-                    title: '{{ Session::get('notification.message') }}'
+                    type: @json($notifLevel),
+                    title: @json($notifMessage)
                 });
             @else
                 Swal.fire({
-                    title: '{{ Session::get('notification.message') }}',
-                    @if(Session::get('notification.longMessage'))
-                    text: '{{ Session::get('notification.longMessage') }}',
+                    title: @json($notifMessage),
+                    @if($notifLong)
+                    text: @json((string) $notifLong),
                     @endif
-                    icon: '{{ Session::get('notification.level', 'info') }}',
-                    showConfirmButton: {{ Session::get('notification.showConfirmButton', 'true') }},
+                    type: @json($notifLevel),
+                    showConfirmButton: {{ $notifConfirm ? 'true' : 'false' }},
                     @if(Session::get('notification.timer'))
-                    timer: {{ Session::get('notification.timer', '1800') }}
+                    timer: {{ (int) Session::get('notification.timer', 1800) }}
                     @endif
                 });
             @endif

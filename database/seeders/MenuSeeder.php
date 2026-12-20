@@ -52,6 +52,30 @@ class MenuSeeder extends Seeder
                 'created_by' => null,
                 'updated_by' => null,
             ],
+            [
+                'name' => 'API Key',
+                'icon' => 'fa fa-key',
+                'created_by' => null,
+                'updated_by' => null,
+            ],
+            [
+                'name' => 'Log Aktivitas',
+                'icon' => 'fa fa-history',
+                'created_by' => null,
+                'updated_by' => null,
+            ],
+            [
+                'name' => 'Pengaturan Aplikasi',
+                'icon' => 'flaticon2-gear',
+                'created_by' => null,
+                'updated_by' => null,
+            ],
+            [
+                'name' => 'Kesehatan Sistem',
+                'icon' => 'fa fa-heartbeat',
+                'created_by' => null,
+                'updated_by' => null,
+            ],
         ];
 
         foreach ($menus as $menu) {

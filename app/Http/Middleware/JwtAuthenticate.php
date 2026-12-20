@@ -33,6 +33,10 @@ class JwtAuthenticate
                 return $this->errorResponse('User not found for provided token', 401);
             }
 
+            if (! $user->is_active) {
+                return $this->errorResponse('Akun Anda dinonaktifkan. Silakan hubungi administrator.', 403);
+            }
+
             // Bind authenticated user into the current auth context
             auth()->setUser($user);
 

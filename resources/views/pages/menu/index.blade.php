@@ -59,14 +59,22 @@
         TableDatatablesEditable.init();
     });
 
-    setInterval(function(){
-        $('.modalInterval').off('click').on('click', function () {
-          $('#modalInterval').modal({backdrop: 'static', keyboard: false}) 
-          
-            $('#modalIntervalContent').load($(this).attr('value'));
-            $('#modalIntervalTitle').html($(this).attr('title'));
+    if (!window.__modalIntervalBound) {
+        window.__modalIntervalBound = true;
+        $(document).on('click', '.modalInterval', function (e) {
+            e.preventDefault();
+            var url = $(this).attr('value');
+            var title = $(this).attr('title') || '';
+            $('#modalIntervalTitle').text(title);
+            $('#modalIntervalContent').html('<div class="p-4 text-center text-muted">Memuat data...</div>').load(url);
+            var modalEl = document.getElementById('modalInterval');
+            if (window.bootstrap && window.bootstrap.Modal) {
+                bootstrap.Modal.getOrCreateInstance(modalEl, {backdrop: 'static', keyboard: false}).show();
+            } else {
+                $('#modalInterval').modal({backdrop: 'static', keyboard: false});
+            }
         });
-    }, 500);
+    }
 
 </script>
 @endpush

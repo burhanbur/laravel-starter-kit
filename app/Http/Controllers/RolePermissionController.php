@@ -23,12 +23,14 @@ class RolePermissionController extends Controller
         try {
             $role = Role::findOrFail($id);
             
-            // Get all routes grouped by module
-            $groups = Route::select('module as group')
-                ->whereNotNull('module')
-                ->groupBy('module')
+            // Eager-load all routes grouped by module (avoids N+1 query in view)
+            $routesByGroup = Route::whereNotNull('module')
                 ->orderBy('module', 'asc')
-                ->get();
+                ->orderBy('name', 'asc')
+                ->get()
+                ->groupBy('module');
+
+            $groups = $routesByGroup->keys()->map(fn ($module) => (object) ['group' => $module]);
 
             // Get existing role permissions
             $myRoutes = RolePermission::where('role_id', $id)
@@ -38,7 +40,8 @@ class RolePermissionController extends Controller
             return view('pages.role.permission', get_defined_vars());
         } catch (Exception $ex) {
             Log::error($ex->getMessage());
-            return response()->json(['error' => 'Gagal memuat konfigurasi permission'], 500);
+            Session::flash('notification', ['level' => 'error', 'message' => 'Gagal memuat konfigurasi permission.']);
+            return redirect()->route('role.index');
         }
     }
 
@@ -47,6 +50,13 @@ class RolePermissionController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $request->validate([
+            'route_id' => ['nullable', 'array'],
+            'route_id.*' => ['uuid', 'exists:routes,id'],
+        ], [
+            'route_id.*.exists' => 'Route permission yang dipilih tidak valid.',
+        ]);
+
         DB::beginTransaction();
 
         try {
@@ -55,8 +65,8 @@ class RolePermissionController extends Controller
             // Delete existing role permissions
             RolePermission::where('role_id', $id)->delete();
 
-            // Get route IDs from request
-            $routeIds = $request->input('route_id', []);
+            // Deduplicate route IDs from request
+            $routeIds = array_values(array_unique(array_filter((array) $request->input('route_id', []))));
 
             // Create new role permissions
             foreach ($routeIds as $routeId) {
@@ -66,6 +76,8 @@ class RolePermissionController extends Controller
                     'created_by' => auth()->user()->id,
                 ]);
             }
+
+            logActivity('UPDATE', 'Role Permission', "Memperbarui permission peran {$role->name} (" . count($routeIds) . " route).");
 
             DB::commit();
             Session::flash('notification', ['level' => 'success', 'message' => 'Konfigurasi permission role berhasil diperbarui.']);

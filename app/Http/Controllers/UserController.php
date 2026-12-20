@@ -75,6 +75,7 @@ class UserController extends Controller
             $data['updated_by'] = auth()->user()->id;
             $user = User::create($data);
             $user->syncRoles($roles);
+            logActivity('CREATE', 'Users', "Menambahkan pengguna baru: {$user->name} ({$user->username})");
 
             DB::commit();
             Session::flash('notification', ['level' => 'success', 'message' => 'Data pengguna berhasil dibuat.']);
@@ -108,6 +109,7 @@ class UserController extends Controller
             $data['updated_by'] = auth()->user()->id;
             $user->update($data);
             $user->syncRoles($roles);
+            logActivity('UPDATE', 'Users', "Memperbarui pengguna: {$user->name} ({$user->username})");
 
             DB::commit();
             Session::flash('notification', ['level' => 'success', 'message' => 'Data pengguna berhasil diperbarui.']);
@@ -131,6 +133,7 @@ class UserController extends Controller
             $user->password = Hash::make($data['password']);
             $user->updated_by = auth()->user()->id;
             $user->save();
+            logActivity('UPDATE_PASSWORD', 'Users', "Mengubah password pengguna: {$user->name}");
 
             DB::commit();
             Session::flash('notification', ['level' => 'success', 'message' => 'Password berhasil diperbarui.']);
@@ -165,6 +168,7 @@ class UserController extends Controller
             DB::commit();
 
             $statusLabel = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
+            logActivity('TOGGLE_STATUS', 'Users', "Akun {$user->name} {$statusLabel}.");
 
             return response()->json([
                 'success' => true,
@@ -184,15 +188,23 @@ class UserController extends Controller
 
     public function destroy($id)
     {
+        if (auth()->id() === $id) {
+            Session::flash('notification', ['level' => 'warning', 'message' => 'Anda tidak dapat menghapus akun Anda sendiri.']);
+            return redirect()->route('user.index');
+        }
+
         DB::beginTransaction();
 
         try {
             $user = User::findOrFail($id);
+            $userName = $user->name;
             $user->deleted_by = auth()->user()->id;
             $user->updated_by = auth()->user()->id;
             $user->save();
             $user->roles()->detach();
             $user->delete();
+
+            logActivity('DELETE', 'Users', "Menghapus pengguna: {$userName}");
 
             DB::commit();
             Session::flash('notification', ['level' => 'success', 'message' => 'Data pengguna berhasil dihapus.']);
@@ -213,11 +225,22 @@ class UserController extends Controller
             return redirect()->back();
         }
 
+        if (session('impersonated_by')) {
+            Session::flash('notification', ['level' => 'warning', 'message' => 'Anda sedang melakukan impersonasi. Keluar dari impersonasi terlebih dahulu.']);
+            return redirect()->back();
+        }
+
         if ($currentUser->is($user)) {
             Session::flash('notification', ['level' => 'warning', 'message' => 'Anda tidak dapat melakukan impersonasi terhadap akun sendiri.']);
             return redirect()->back();
         }
 
+        if (!$user->is_active) {
+            Session::flash('notification', ['level' => 'warning', 'message' => 'Tidak dapat melakukan impersonasi ke akun yang sedang nonaktif.']);
+            return redirect()->back();
+        }
+
+        logActivity('IMPERSONATE', 'Users', "Melakukan impersonasi sebagai {$user->name} ({$user->username}).", $currentUser->id);
         $currentUser->impersonate($user);
 
         return redirect()->route('dashboard');
@@ -225,11 +248,17 @@ class UserController extends Controller
 
     public function leaveImpersonate()
     {
-        if (!auth()->user()) {
+        $user = auth()->user();
+        if (!$user) {
             return redirect()->back();
         }
 
-        auth()->user()->leaveImpersonation();
+        $impersonatorId = session('impersonated_by');
+        $user->leaveImpersonation();
+
+        if ($impersonatorId) {
+            logActivity('LEAVE_IMPERSONATE', 'Users', "Keluar dari impersonasi akun {$user->name}.", $impersonatorId);
+        }
 
         return redirect()->route('dashboard');
     }
