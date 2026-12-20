@@ -33,14 +33,12 @@ class RoleMenuSeeder extends Seeder
         $menusMenu = Menu::where('name', 'Manajemen Menu')->first();
         $routesMenu = Menu::where('name', 'Manajemen Route')->first();
         $rolesMenu = Menu::where('name', 'Manajemen Peran')->first();
-        $approvalMenu = Menu::where('name', 'Manajemen Approval')->first();
 
         // Get routes
         $usersIndexRoute = Route::where('name', 'user.index')->first();
         $menusIndexRoute = Route::where('name', 'menu.index')->first();
         $routesIndexRoute = Route::where('name', 'route.index')->first();
         $rolesIndexRoute = Route::where('name', 'role.index')->first();
-        $approvalIndexRoute = Route::where('name', 'approval.workflow-definition.index')->first();
 
         // 1. Sidebar Menu: Manajemen Pengguna
         if ($usersMenu && $usersIndexRoute) {
@@ -111,21 +109,6 @@ class RoleMenuSeeder extends Seeder
                     'route_id' => $rolesIndexRoute->id,
                     'menu_type_id' => MenuType::TOPBAR,
                     'sequence' => 3,
-                    'is_active' => true,
-                    'created_by' => null,
-                    'updated_by' => null,
-                ]);
-            }
-
-            // 2.4 Manajemen Approval
-            if ($approvalMenu && $approvalIndexRoute) {
-                RoleMenu::create([
-                    'parent_id' => $konfigurasiRoleMenu->id,
-                    'role_id' => $superadminRole->id,
-                    'menu_id' => $approvalMenu->id,
-                    'route_id' => $approvalIndexRoute->id,
-                    'menu_type_id' => MenuType::TOPBAR,
-                    'sequence' => 4,
                     'is_active' => true,
                     'created_by' => null,
                     'updated_by' => null,

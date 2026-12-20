@@ -88,6 +88,8 @@
             padding: 0 1.5rem;
         }
         .layout-navbar {
+            position: relative;
+            z-index: 1030;
             height: 3.875rem;
             margin: 0.75rem 0 1.25rem;
             border-radius: 0.375rem;
@@ -96,7 +98,72 @@
             backdrop-filter: blur(6px);
             padding: 0 1.5rem;
         }
+        .layout-navbar .nav-link {
+            display: flex;
+            align-items: center;
+            color: #566a7f;
+            font-weight: 500;
+            outline: none;
+            box-shadow: none;
+        }
+        .layout-navbar .nav-link:hover,
+        .layout-navbar .nav-link:focus,
+        .layout-navbar .nav-link.show {
+            color: var(--sneat-primary);
+            outline: none;
+            box-shadow: none;
+        }
+        .layout-navbar .nav-link.hide-arrow::after {
+            display: none;
+        }
+        .layout-navbar .dropdown-menu {
+            z-index: 1035;
+            min-width: 12.5rem;
+            padding: 0.375rem 0;
+            margin-top: 0.5rem;
+            border: 1px solid #eceef1;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.25rem 1rem rgba(161, 172, 184, 0.45);
+            background-color: #ffffff;
+        }
+        .layout-navbar .dropdown-item {
+            padding: 0.5rem 1.25rem;
+            color: #566a7f;
+            font-size: 0.9375rem;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .layout-navbar .dropdown-item:hover,
+        .layout-navbar .dropdown-item:focus {
+            background-color: #f5f5f9;
+            color: #566a7f;
+        }
+        .layout-navbar .dropdown-item.active,
+        .layout-navbar .dropdown-item:active {
+            background-color: #e7e7ff;
+            color: var(--sneat-primary);
+            font-weight: 500;
+        }
+        .layout-navbar .avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .layout-navbar .avatar-initial {
+            width: 2.375rem;
+            height: 2.375rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 0.875rem;
+            line-height: 1;
+        }
         .content-wrapper {
+            position: relative;
+            z-index: 1;
             display: flex;
             flex-direction: column;
             flex: 1 1 auto;

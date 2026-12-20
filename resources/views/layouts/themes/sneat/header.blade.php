@@ -51,7 +51,7 @@
             <li class="nav-item navbar-dropdown dropdown-user dropdown">
                 <a class="nav-link dropdown-toggle hide-arrow d-flex align-items-center" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
-                        <span class="avatar-initial rounded-circle bg-label-primary fw-bold px-2 py-1">
+                        <span class="avatar-initial rounded-circle bg-label-primary fw-bold">
                             {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 2)) }}
                         </span>
                     </div>

@@ -49,16 +49,6 @@ namespace App\Docs\Internal;
  * )
  *
  * @OA\Tag(name="Auth", description="Autentikasi Pengguna & Token JWT")
- * @OA\Tag(name="Approval - Workflow Definitions", description="CRUD workflow definitions")
- * @OA\Tag(name="Approval - Workflow Approvals", description="CRUD workflow approvals (versi aktif)")
- * @OA\Tag(name="Approval - Approval Statuses", description="CRUD status approval per workflow")
- * @OA\Tag(name="Approval - Approver Types", description="CRUD tipe approver (User, Position, dsb)")
- * @OA\Tag(name="Approval - Stages", description="CRUD stage dalam workflow approval")
- * @OA\Tag(name="Approval - Workflow Approvers", description="CRUD konfigurasi approver per stage")
- * @OA\Tag(name="Approval - Delegated Approvers", description="CRUD delegasi approver")
- * @OA\Tag(name="Approval - Workflow Requests", description="Submit dan pantau workflow request")
- * @OA\Tag(name="Approval - Actions", description="Aksi approve/reject oleh approver")
- * @OA\Tag(name="Approval - History", description="Riwayat aksi approval (read-only)")
  */
 class ApiInfo
 {

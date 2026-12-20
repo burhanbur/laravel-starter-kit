@@ -64,7 +64,6 @@ return [
                  */
                 'annotations' => [
                     base_path('app/Docs/Internal'),
-                    base_path('app/Http/Controllers/Api/Approval'),
                 ],
             ],
         ],
