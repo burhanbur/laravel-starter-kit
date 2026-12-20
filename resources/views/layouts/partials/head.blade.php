@@ -5,6 +5,7 @@
 	<title>@yield('title', config('app.name'))</title>
 	<meta name="title" content="@yield('title', config('app.name'))">
 	<meta name="description" content="@yield('description', '')">
+	<link rel="canonical" href="@yield('canonical', url()->current())">
 
 	<!-- Icon Link & Meta -->
 	{{-- <link rel="apple-touch-icon" sizes="57x57" href="{{ asset('icons/apple-icon-57x57.png') }}">
@@ -30,7 +31,7 @@
 	<!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
 	
 	{{-- <script src="{{ asset('assets/web-font.js') }}"></script>
 	<script>

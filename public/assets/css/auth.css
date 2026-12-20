@@ -22,7 +22,7 @@ html, body {
 }
 
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     /* Subtle gradient + soft radial accents to avoid plain white */
     background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 60%);
     background-image: linear-gradient(180deg, #f8fafc 0%, #eef2ff 60%),
