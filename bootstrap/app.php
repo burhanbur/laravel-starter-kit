@@ -3,6 +3,7 @@
 use App\Exceptions\ExceptionHandler;
 use App\Http\Middleware\Cors;
 use App\Http\Middleware\JwtAuthenticate;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TransformResponseKeys;
 use App\Http\Middleware\UserPermission;
 use App\Http\Middleware\ValidateApiKey;
@@ -19,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->alias([
             'cors' => Cors::class,
             'custom.jwt.auth' => JwtAuthenticate::class,

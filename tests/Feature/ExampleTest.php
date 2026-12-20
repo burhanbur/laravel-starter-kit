@@ -21,6 +21,14 @@ class ExampleTest extends TestCase
     {
         $response = $this->get(route('login'));
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+            ->assertHeader('X-XSS-Protection', '0')
+            ->assertSee('rel="canonical"', false)
+            ->assertSee('name="robots" content="noindex, nofollow"', false)
+            ->assertSee('Plus+Jakarta+Sans', false);
     }
 }

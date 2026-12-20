@@ -1,12 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', config('app.name'))</title>
-    <meta name="description" content="@yield('description', '')">
-    <link rel="canonical" href="@yield('canonical', url()->current())">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon.ico') }}">
+    @include('layouts.partials.meta')
 
     <!-- Early Tabler Theme Initialization to prevent flash -->
     <script>
